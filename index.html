@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fotkoll">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0f766e">
+<title>Fotkoll</title>
+<style>
+  :root {
+    --bg: #f4f6f5; --card: #ffffff; --text: #1c2421; --muted: #66736e;
+    --accent: #0f766e; --accent-soft: #d5ede9; --line: #e2e7e5; --warn: #b45309;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121715; --card: #1b2220; --text: #e8eeec; --muted: #94a39d;
+      --accent: #2dd4bf; --accent-soft: #163a35; --line: #2a3330; --warn: #f59e0b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  #app { max-width: 520px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 0 16px; }
+  h1 { font-size: 28px; margin: 0; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 24px 0 8px; }
+  #who { color: var(--muted); font-size: 14px; }
+  .card { background: var(--card); border-radius: 14px; padding: 16px; }
+  input {
+    width: 100%; font: inherit; padding: 14px; margin: 8px 0; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  button { font: inherit; cursor: pointer; }
+  .primary {
+    width: 100%; padding: 14px; border: 0; border-radius: 10px;
+    background: var(--accent); color: #fff; font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) { .primary { color: #06201c; } }
+  .primary:disabled { opacity: .5; }
+  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 16px 0; }
+  .msg { color: var(--muted); min-height: 1.4em; font-size: 15px; }
+  .msg.err { color: var(--warn); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat { background: var(--card); border-radius: 14px; padding: 14px; text-align: center; }
+  .stat span { display: block; font-size: 30px; font-weight: 700; color: var(--accent); }
+  .stat small { color: var(--muted); }
+  .daynav { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+  .daynav button {
+    width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 24px;
+  }
+  .daynav button:disabled { opacity: .3; }
+  #dayLabel { font-weight: 600; text-align: center; }
+  .list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 14px; overflow: hidden; }
+  .list li + li { border-top: 1px solid var(--line); }
+  .item {
+    display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px;
+    background: none; border: 0; color: var(--text); text-align: left;
+  }
+  .box {
+    flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line);
+    display: grid; place-items: center; font-size: 18px; color: #fff;
+  }
+  .done .box { background: var(--accent); border-color: var(--accent); }
+  @media (prefers-color-scheme: dark) { .done .box { color: #06201c; } }
+  .itext { flex: 1; }
+  .itext small { display: block; color: var(--muted); font-size: 13px; }
+  .done .label { color: var(--muted); }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .wd { background: var(--card); border-radius: 10px; padding: 8px 2px; text-align: center; font-size: 13px; }
+  .wd b { display: block; font-size: 15px; margin-top: 4px; }
+  .wd.full { background: var(--accent-soft); }
+  .wd.today { outline: 2px solid var(--accent); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Fotkoll</h1>
+    <div id="who"></div>
+  </header>
+
+  <section id="login" class="card" hidden>
+    <p>Logga in med e-post och lösenord.</p>
+    <input id="email" type="email" autocomplete="email" placeholder="din@mejl.se">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Lösenord (minst 8 tecken)">
+    <button id="signIn" class="primary">Logga in</button>
+    <button id="signUp" class="link">Första gången? Skapa konto</button>
+    <p id="loginMsg" class="msg"></p>
+  </section>
+
+  <section id="main" hidden>
+    <div class="stats">
+      <div class="stat"><span id="streak">0</span><small>dagar i rad</small></div>
+      <div class="stat"><span id="lamisil">0/7</span><small>Lamisil-dagar</small></div>
+    </div>
+
+    <nav class="daynav">
+      <button id="prev" aria-label="Dagen innan">&lsaquo;</button>
+      <div id="dayLabel"></div>
+      <button id="next" aria-label="Dagen efter">&rsaquo;</button>
+    </nav>
+
+    <h2>Kvällsrutin</h2>
+    <ul id="daily" class="list"></ul>
+
+    <h2>Den här veckan</h2>
+    <ul id="weekly" class="list"></ul>
+
+    <h2>Senaste 7 dagarna</h2>
+    <div id="week" class="week"></div>
+
+    <p id="status" class="msg"></p>
+    <button id="logout" class="link">Logga ut</button>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  // Supabase: adress och publik nyckel (gjorda för att synas, låset sitter i databasen)
+  const SUPABASE_URL = "https://shsggpsgaaibyschmoxn.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_2VxzvtxjO5C00I0zwXWb8Q_Hs3006SO";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
+
+  // Uppgifterna. Ändra texterna här om ni vill.
+  const DAILY = [
+    { id: "tvatt",    text: "Tvättat fötterna" },
+    { id: "torka",    text: "Torkat noga mellan tårna" },
+    { id: "nagel",    text: "Nagelmedel", note: "när läkaren sagt ok", optional: true },
+    { id: "kram",     text: "Lamisil på huden" },
+    { id: "strumpor", text: "Rena strumpor till imorgon" },
+    { id: "skor",     text: "Sprayat skorna" },
+    { id: "skotork",  text: "Skorna på skotorken" },
+  ];
+  const WEEKLY = [
+    { id: "vecka_tvatt", text: "Handduk och duschmatta i 60 grader" },
+  ];
+  const REQUIRED = DAILY.filter(t => !t.optional).map(t => t.id);
+  const LAMISIL_DAYS = 7;
+
+  const $ = id => document.getElementById(id);
+  let myEmail = "";
+  let rows = new Map();          // "2026-12-18|kram" -> rad
+  let viewDay = startOfDay(new Date());
+  let busy = new Set();
+
+  // ---------- datum ----------
+  function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function ymd(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function monday(d) { const x = startOfDay(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  const today = () => startOfDay(new Date());
+  const WEEKDAYS = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"];
+
+  function dayText(d) {
+    const diff = Math.round((today() - d) / 86400000);
+    if (diff === 0) return "Idag";
+    if (diff === 1) return "Igår";
+    return d.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" });
+  }
+
+  // ---------- hjälp ----------
+  const key = (day, task) => day + "|" + task;
+  function has(day, task) { return rows.has(key(day, task)); }
+  function whoText(r) {
+    if (!r || !r.done_by) return "";
+    return r.done_by.toLowerCase() === myEmail ? "du" : r.done_by.split("@")[0];
+  }
+  function timeText(r) {
+    return new Date(r.done_at).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+  }
+  function setStatus(text, isErr) {
+    $("status").textContent = text || "";
+    $("status").className = "msg" + (isErr ? " err" : "");
+  }
+  function dayComplete(d) { return REQUIRED.every(t => has(ymd(d), t)); }
+
+  // ---------- inloggning ----------
+  function credentials() {
+    const email = $("email").value.trim().toLowerCase();
+    const password = $("password").value;
+    if (!email.includes("@")) { loginMsg("Skriv in en e-postadress.", true); return null; }
+    if (password.length < 8) { loginMsg("Lösenordet måste vara minst 8 tecken.", true); return null; }
+    return { email, password };
+  }
+
+  $("signIn").onclick = async () => {
+    const c = credentials(); if (!c) return;
+    $("signIn").disabled = true;
+    loginMsg("Loggar in...");
+    const { error } = await sb.auth.signInWithPassword(c);
+    $("signIn").disabled = false;
+    if (!error) { loginMsg(""); return; }
+    if (/not confirmed/i.test(error.message)) loginMsg("Du behöver först trycka på länken i mejlet från Supabase.", true);
+    else loginMsg("Fel e-post eller lösenord.", true);
+  };
+
+  $("signUp").onclick = async () => {
+    const c = credentials(); if (!c) return;
+    $("signUp").disabled = true;
+    loginMsg("Skapar konto...");
+    const { error } = await sb.auth.signUp(c);
+    $("signUp").disabled = false;
+    if (error) { loginMsg("Gick inte: " + error.message, true); return; }
+    loginMsg("Kolla mejlen (och skräpposten) och tryck på länken. Kom sedan tillbaka hit och tryck Logga in.");
+  };
+
+  function loginMsg(text, isErr) {
+    $("loginMsg").textContent = text;
+    $("loginMsg").className = "msg" + (isErr ? " err" : "");
+  }
+
+  $("logout").onclick = async () => { await sb.auth.signOut(); };
+
+  sb.auth.onAuthStateChange((_event, session) => showFor(session));
+  sb.auth.getSession().then(({ data }) => showFor(data.session));
+
+  function showFor(session) {
+    if (session && session.user) {
+      myEmail = (session.user.email || "").toLowerCase();
+      $("who").textContent = myEmail.split("@")[0];
+      $("login").hidden = true;
+      $("main").hidden = false;
+      load();
+    } else {
+      myEmail = "";
+      $("who").textContent = "";
+      $("main").hidden = true;
+      $("login").hidden = false;
+    }
+  }
+
+  // ---------- data ----------
+  async function load() {
+    if (!myEmail) return;
+    const from = ymd(addDays(today(), -90));
+    const { data, error } = await sb.from("checks").select("*").gte("day", from);
+    if (error) { setStatus("Kunde inte hämta: " + error.message, true); return; }
+    rows = new Map(data.map(r => [key(r.day, r.task), r]));
+    setStatus("");
+    render();
+  }
+
+  async function toggle(day, task) {
+    const k = key(day, task);
+    if (busy.has(k)) return;
+    busy.add(k);
+    const old = rows.get(k);
+    if (old) {
+      rows.delete(k);
+      render();
+      const { error } = await sb.from("checks").delete().eq("day", day).eq("task", task);
+      if (error) { rows.set(k, old); failed(error); }
+    } else {
+      const temp = { day, task, done_by: myEmail, done_at: new Date().toISOString() };
+      rows.set(k, temp);
+      render();
+      const { data, error } = await sb.from("checks").insert({ day, task }).select().single();
+      if (error) { rows.delete(k); failed(error); }
+      else rows.set(k, data);
+    }
+    busy.delete(k);
+    render();
+  }
+
+  function failed(error) {
+    const msg = /row-level security/i.test(error.message)
+      ? "Den här e-postadressen har inte behörighet. Hör med Jonatan."
+      : "Det gick inte att spara: " + error.message;
+    setStatus(msg, true);
+  }
+
+  // ---------- visning ----------
+  function itemEl(day, t) {
+    const r = rows.get(key(day, t.id));
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.className = "item" + (r ? " done" : "");
+    const box = document.createElement("span");
+    box.className = "box";
+    box.textContent = r ? "✓" : "";
+    const txt = document.createElement("span");
+    txt.className = "itext";
+    const label = document.createElement("span");
+    label.className = "label";
+    label.textContent = t.text;
+    txt.appendChild(label);
+    const small = document.createElement("small");
+    if (r) small.textContent = "Klart " + timeText(r) + ", " + whoText(r);
+    else if (t.note) small.textContent = t.note;
+    if (small.textContent) txt.appendChild(small);
+    btn.append(box, txt);
+    btn.onclick = () => toggle(day, t.id);
+    li.appendChild(btn);
+    return li;
+  }
+
+  function render() {
+    const d = ymd(viewDay);
+    $("dayLabel").textContent = dayText(viewDay);
+    $("next").disabled = viewDay >= today();
+
+    const daily = $("daily");
+    daily.replaceChildren(...DAILY.map(t => itemEl(d, t)));
+
+    const w = ymd(monday(viewDay));
+    $("weekly").replaceChildren(...WEEKLY.map(t => itemEl(w, t)));
+
+    // dagar i rad: räknas från idag om idag är klar, annars från igår
+    let streak = 0;
+    let cur = dayComplete(today()) ? today() : addDays(today(), -1);
+    while (dayComplete(cur) && streak < 365) { streak++; cur = addDays(cur, -1); }
+    $("streak").textContent = streak;
+
+    // Lamisil: antal dagar med kräm
+    let lam = 0;
+    for (const r of rows.values()) if (r.task === "kram") lam++;
+    $("lamisil").textContent = lam >= LAMISIL_DAYS ? "Klar!" : lam + "/" + LAMISIL_DAYS;
+
+    // senaste 7 dagarna
+    const week = $("week");
+    week.replaceChildren();
+    for (let i = 6; i >= 0; i--) {
+      const day = addDays(today(), -i);
+      const n = REQUIRED.filter(t => has(ymd(day), t)).length;
+      const cell = document.createElement("div");
+      cell.className = "wd" + (n === REQUIRED.length ? " full" : "") + (i === 0 ? " today" : "");
+      cell.textContent = WEEKDAYS[day.getDay()];
+      const b = document.createElement("b");
+      b.textContent = n === REQUIRED.length ? "✓" : n + "/" + REQUIRED.length;
+      cell.appendChild(b);
+      cell.onclick = () => { viewDay = day; render(); };
+      week.appendChild(cell);
+    }
+  }
+
+  $("prev").onclick = () => { viewDay = addDays(viewDay, -1); render(); };
+  $("next").onclick = () => { if (viewDay < today()) { viewDay = addDays(viewDay, 1); render(); } };
+
+  // hämta nytt när appen öppnas igen, och var 30:e sekund
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") { viewDay = viewDay > today() ? today() : viewDay; load(); }
+  });
+  setInterval(() => { if (document.visibilityState === "visible") load(); }, 30000);
+</script>
+</body>
+</html>
