@@ -260,8 +260,9 @@
       <p><b>Svampmonstret</b> har slagit sig ner på din fot. Det lever på fukt och värme och sprider sig mellan tårna, ut i strumporna och in i skorna. Vår strid mot det pågår i sex veckor. Varje kväll du klarar alla uppdrag får jag ett hugg på monstret.</p>
       <p><b>🧴 Vecka 1, krämveckan.</b> Varje kväll: tvätta fötterna, torka noga mellan tårna och smörj Lamisil mellan tårna och en bit ut på huden. Krämen är vårt starkaste vapen, och sju kvällar är precis vad den behöver. Hoppa inte över någon, inte ens när det har slutat klia.</p>
       <p><b>⚔️ Vecka 2-6, utsvältningen.</b> Nu har krämen gjort sitt jobb. Spara resten av tuben, ifall monstret skulle försöka komma tillbaka. I stället smörjer vi med vanlig fotkräm på torr hud, men aldrig mellan tårna, för där ska det vara torrt. Tvätta, torka, rena strumpor och torra skor varje kväll. Utan fukt svälter monstret bit för bit.</p>
+      <p><b>💅 Bonus, nagelbehandlingen:</b> naglarna är monstrets sista gömställe och tar längst tid, för en ny, frisk nagel måste växa ut. Pensla varje kväll i fyra veckor, sedan en gång i veckan i ungefär nio månader. Appen håller koll på när det är dags. Följ bruksanvisningen på förpackningen.</p>
       <p><b>⭐ Bonus:</b> tvätta händerna efteråt, så att du inte bär sporerna vidare till resten av kroppen eller familjen.</p>
-      <p><b>🚩 Viktigt:</b> om det kliar lika mycket efter krämveckan, eller om foten blir röd, svullen, varm eller gör ont, säg till pappa direkt.</p>
+      <p><b>🚩 Viktigt:</b> om det kliar lika mycket efter krämveckan, eller om foten blir röd, svullen, varm eller gör ont, säg till Jonteboy direkt.</p>
       <p>Sex veckor är vår strid. När monstret är dött fortsätter vi hålla vakt, för en torr fot är en fot som monstret aldrig vågar komma tillbaka till.</p>
       <p><i>/ Torrfot</i></p>
       <button class="primary" id="storyClose">Till striden!</button>
@@ -321,12 +322,14 @@
     { id: "kram",     text: "Smort fötterna",             pts: 10 },   // texten byts efter krämveckan, se kramLabel
     { id: "strumpor", text: "Rena strumpor",              pts: 10 },
     { id: "skor",     text: "Torra, sprayade skor",       pts: 10 },
+    { id: "nagel",    text: "Nagelbehandling",            pts: 15, bonus: true },   // schema, se nagelInfo
     { id: "hander",   text: "Tvättat händerna efteråt",   pts: 10, bonus: true },
   ];
   const WEEKLY = [];
   const DAY_BONUS = 50;      // extra poäng när hela dagen är klar
   const REQUIRED = DAILY.filter(t => !t.bonus).map(t => t.id);
   const LAMISIL_DAYS = 7;          // krämveckan
+  const NAIL_DAILY = 28;           // nagelbehandling: varje dag i 4 veckor, sedan en gång i veckan
 
   // Bossar. hp = antal klara dagar som krävs. Efter listan kommer nya i all oändlighet.
   // Svampmonstrets faser: 6 veckor, 7 klara dagar var. Sedan är han död.
@@ -827,6 +830,17 @@
 
   // ---------- visning ----------
   // Krämveckan: de första 7 dagarna med smörjning är Lamisil. Sedan vanlig fotkräm.
+  // Nagelbehandlingen (Scholl): dagligen i 4 veckor, sedan en gång i veckan.
+  function nagelInfo(day) {
+    let before = 0, last = null;
+    for (const r of rows.values()) if (r.task === "nagel" && r.day < day) { before++; if (!last || r.day > last) last = r.day; }
+    if (before < NAIL_DAILY) return { label: "Nagelbehandling (dag " + (before + 1) + " av " + NAIL_DAILY + ")", waiting: false };
+    const next = addDays(new Date(last + "T00:00:00"), 7);
+    if (ymd(next) > day) {
+      return { label: "Nagelbehandling: klar för veckan, nästa gång " + next.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "short" }), waiting: true };
+    }
+    return { label: "Nagelbehandling (veckodosen)", waiting: false };
+  }
   function kramLabel(day) {
     let before = 0;
     for (const r of rows.values()) if (r.task === "kram" && r.day < day) before++;
@@ -845,7 +859,11 @@
     txt.className = "itext";
     const label = document.createElement("span");
     label.className = "label";
-    label.textContent = t.id === "kram" ? kramLabel(day) : t.text;
+    let waiting = false;
+    if (t.id === "kram") label.textContent = kramLabel(day);
+    else if (t.id === "nagel") { const n = nagelInfo(day); label.textContent = n.label; waiting = n.waiting && !r; }
+    else label.textContent = t.text;
+    if (waiting) { btn.disabled = true; btn.style.opacity = ".5"; }
     txt.appendChild(label);
     if (r) {
       const small = document.createElement("small");
