@@ -134,7 +134,8 @@
   .shroom { position: relative; width: 52px; height: 70px; display: grid; place-items: end center; }
   .shroom .m { font-size: 44px; line-height: 1; transition: transform .3s; transform-origin: 50% 100%; }
   .shroom.dead .m { transform: scale(.0); }
-  .shroom.dead::after { content: "🪵"; position: absolute; bottom: 0; font-size: 22px; }
+  .shroom.dead::after { content: "⭐"; position: absolute; bottom: 14px; font-size: 26px; animation: starpop .5s ease-out; }
+  @keyframes starpop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
   .shroom .axe {
     position: absolute; left: 30px; bottom: 6px; width: 34px; height: 46px; opacity: 0;
     transform-origin: 23.5px 44px; z-index: 2; pointer-events: none;
