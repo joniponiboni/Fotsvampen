@@ -5,33 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fotkoll">
+<meta name="apple-mobile-web-app-title" content="Fotsvampen">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0f766e">
-<title>Fotkoll</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Fotsvampen</title>
 <style>
   :root {
-    --bg: #f4f6f5; --card: #ffffff; --text: #1c2421; --muted: #66736e;
-    --accent: #0f766e; --accent-soft: #d5ede9; --line: #e2e7e5; --warn: #b45309;
+    --bg: #f1f5f3; --card: #ffffff; --text: #1c2421; --muted: #66736e;
+    --accent: #0f766e; --accent-soft: #d5ede9; --line: #e2e7e5;
+    --warn: #b45309; --red: #dc2626; --gold: #d97706; --on-accent: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #121715; --card: #1b2220; --text: #e8eeec; --muted: #94a39d;
-      --accent: #2dd4bf; --accent-soft: #163a35; --line: #2a3330; --warn: #f59e0b;
+      --bg: #101513; --card: #1a211f; --text: #e8eeec; --muted: #94a39d;
+      --accent: #2dd4bf; --accent-soft: #163a35; --line: #29322f;
+      --warn: #f59e0b; --red: #f87171; --gold: #fbbf24; --on-accent: #06201c;
     }
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0; background: var(--bg); color: var(--text);
     font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    overflow-x: hidden;
   }
-  #app { max-width: 520px; margin: 0 auto; padding: 16px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 0 16px; }
-  h1 { font-size: 28px; margin: 0; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 24px 0 8px; }
-  #who { color: var(--muted); font-size: 14px; }
-  .card { background: var(--card); border-radius: 14px; padding: 16px; }
+  #app { max-width: 520px; margin: 0 auto; padding: 12px 16px 32px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 14px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -.01em; }
+  h1 span { font-size: 24px; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 8px; }
+  #who { color: var(--muted); font-size: 14px; text-align: right; }
+  .card { background: var(--card); border-radius: 16px; padding: 16px; }
   input {
     width: 100%; font: inherit; padding: 14px; margin: 8px 0; border-radius: 10px;
     border: 1px solid var(--line); background: var(--card); color: var(--text);
@@ -39,68 +46,226 @@
   button { font: inherit; cursor: pointer; }
   .primary {
     width: 100%; padding: 14px; border: 0; border-radius: 10px;
-    background: var(--accent); color: #fff; font-weight: 600;
+    background: var(--accent); color: var(--on-accent); font-weight: 600;
   }
-  @media (prefers-color-scheme: dark) { .primary { color: #06201c; } }
   .primary:disabled { opacity: .5; }
-  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 16px 0; }
+  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 12px 0; }
   .msg { color: var(--muted); min-height: 1.4em; font-size: 15px; }
   .msg.err { color: var(--warn); }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .stat { background: var(--card); border-radius: 14px; padding: 14px; text-align: center; }
-  .stat span { display: block; font-size: 30px; font-weight: 700; color: var(--accent); }
-  .stat small { color: var(--muted); }
-  .daynav { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+
+  /* statistik */
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .stat { background: var(--card); border-radius: 14px; padding: 10px 6px; text-align: center; }
+  .stat span { display: block; font-size: 24px; font-weight: 800; }
+  .stat small { color: var(--muted); font-size: 12px; }
+  #rank { font-size: 15px; font-weight: 700; padding-top: 6px; color: var(--accent); }
+
+  /* boss */
+  .boss { margin-top: 14px; text-align: center; position: relative; overflow: hidden; }
+  .boss-title { font-weight: 800; font-size: 20px; }
+  .boss-sub { color: var(--muted); font-size: 14px; }
+  .boss-img-wrap {
+    position: relative; margin: 10px auto 8px; width: 100%; max-width: 320px; height: 260px;
+    background: radial-gradient(circle at 50% 40%, #f2fbf8, #a9ddd3); border-radius: 20px; display: grid; place-items: center; overflow: hidden;
+  }
+  #bossArt { position: absolute; inset: 0; }
+  #bossArt svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .mon-sway { transform-box: view-box; transform-origin: 190px 300px; animation: sway 3.4s ease-in-out infinite; }
+  .mon-eyes { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
+  .hair { transform-box: fill-box; transform-origin: 50% 100%; animation: wob 1.9s ease-in-out infinite alternate; }
+  .arm-l { transform-box: fill-box; transform-origin: 100% 100%; animation: armL 2.6s ease-in-out infinite; }
+  .arm-r { transform-box: fill-box; transform-origin: 0% 100%; animation: armR 2.3s ease-in-out infinite; }
+  .spore { animation: spore 4.5s linear infinite; opacity: 0; }
+  .fall { transform-box: fill-box; transform-origin: center; animation: hairfall 1.8s .85s ease-in both; }
+  .axefade { animation: axefade 6.6s linear both; }
+  .axe5 { animation: axe5 .8s ease-in-out 8 both; }
+  .fallAbs { animation: fallAbs 3s 6.3s cubic-bezier(.5,0,.9,.5) both; }
+  .spinDown { transform-box: fill-box; transform-origin: center; animation: spinDown 3s 6.3s ease-in both; }
+  .boss-img-wrap.jolt { animation: jolt .25s; }
+  @keyframes jolt { 0%,100% { transform: translateX(0); } 40% { transform: translateX(-5px) rotate(-1.5deg); } 70% { transform: translateX(3px); } }
+  .poolgrow { transform-box: fill-box; transform-origin: center; animation: poolgrow .7s ease-out both; }
+  @keyframes axefade { 0% { opacity: 0; } 4% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes axe5 { 0% { transform: rotate(32deg); } 55% { transform: rotate(60deg); } 75% { transform: rotate(-64deg); } 85% { transform: rotate(-56deg); } 100% { transform: rotate(32deg); } }
+  @keyframes fallAbs { from { transform: translate(0, 0); } to { transform: translate(var(--fx), var(--fy)); } }
+  @keyframes spinDown { from { transform: rotate(0); } to { transform: rotate(var(--fr)); } }
+  @keyframes poolgrow { 0% { transform: scale(0); opacity: 0; } 1% { opacity: .9; } to { transform: scale(1); opacity: .9; } }
+  .mon-dead { transform-box: view-box; transform-origin: 190px 300px; transform: rotate(-9deg); }
+  @keyframes axeswing {
+    0% { opacity: 0; transform: rotate(30deg); } 10% { opacity: 1; transform: rotate(35deg); }
+    42% { transform: rotate(60deg); } 50% { transform: rotate(-64deg); } 58% { transform: rotate(-56deg); }
+    85% { opacity: 1; } 100% { opacity: 0; transform: rotate(-56deg); }
+  }
+  .drop { transform-box: fill-box; transform-origin: center; animation: drop 1.1s ease-out both; opacity: 0; }
+  .drip { transform-box: fill-box; transform-origin: 50% 0; animation: drip 2.4s ease-in-out infinite; }
+  @keyframes drop { 0% { transform: translate(0,0) scale(1); opacity: 0; } 2% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.6); opacity: 0; } }
+  @keyframes drip { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.35); } }
+  .chunk { transform-box: fill-box; transform-origin: center; animation: chunkfall 1.6s .85s ease-in both; }
+  @keyframes sway { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+  @keyframes blink { 0%,90%,100% { transform: scaleY(1); } 93% { transform: scaleY(.1); } }
+  @keyframes wob { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  @keyframes armL { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-14deg); } }
+  @keyframes armR { 0%,100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+  @keyframes spore { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-60px); opacity: 0; } }
+  @keyframes hairfall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 25% { transform: translate(0,-14px) rotate(-20deg); opacity: 1; } 100% { transform: translate(var(--fx), 230px) rotate(var(--fr)); opacity: 0; } }
+  @keyframes chunkfall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--fx), 220px) rotate(var(--fr)); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .drip, .mon-sway, .mon-eyes, .hair, .arm-l, .arm-r, .spore { animation: none; } }
+  .boss-img-wrap.hit { animation: shake .6s; }
+  .stamp {
+    position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    font-weight: 900; font-size: 30px; color: var(--red); transform: rotate(-18deg);
+    text-shadow: 0 0 6px #fff;
+  }
+  .hpbar { height: 16px; border-radius: 8px; background: var(--accent-soft); overflow: hidden; position: relative; }
+  .hpbar div { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width .7s; }
+  .hptext { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  /* dagens strid */
+  .daynav { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; }
   .daynav button {
-    width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line);
-    background: var(--card); color: var(--text); font-size: 24px;
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 22px;
   }
   .daynav button:disabled { opacity: .3; }
-  #dayLabel { font-weight: 600; text-align: center; }
-  .list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 14px; overflow: hidden; }
+  #dayLabel { font-weight: 700; text-align: center; }
+  .field {
+    margin-top: 10px; display: flex; justify-content: space-around; align-items: flex-end;
+    height: 86px; padding: 0 6px;
+  }
+  .shroom { position: relative; width: 52px; height: 70px; display: grid; place-items: end center; }
+  .shroom .m { font-size: 44px; line-height: 1; transition: transform .3s; transform-origin: 50% 100%; }
+  .shroom.dead .m { transform: scale(.0); }
+  .shroom.dead::after { content: "🪵"; position: absolute; bottom: 0; font-size: 22px; }
+  .shroom .axe {
+    position: absolute; left: 30px; bottom: 6px; width: 34px; height: 46px; opacity: 0;
+    transform-origin: 23.5px 44px; z-index: 2; pointer-events: none;
+  }
+  .shroom.chop .axe { animation: chop .6s ease-in; }
+  .shroom.chop .m { animation: topple .55s .38s ease-in forwards; }
+  .bit {
+    position: fixed; pointer-events: none; z-index: 15;
+    animation: bit .75s cubic-bezier(.2,.7,.4,1) forwards;
+  }
+  dialog {
+    border: 0; border-radius: 18px; width: calc(100% - 32px); max-width: 480px; max-height: 85vh;
+    background: var(--card); color: var(--text); padding: 22px 20px; overflow-y: auto;
+  }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  dialog h3 { margin: 0 0 4px; font-size: 22px; }
+  dialog p { margin: 10px 0; }
+  .story-btn {
+    margin-top: 12px; background: var(--accent-soft); color: var(--text); border: 0;
+    border-radius: 10px; padding: 10px 14px; font-weight: 600;
+  }
+  .shroom.grow .m { animation: grow .4s ease-out; }
+  .daybar { height: 12px; border-radius: 6px; background: var(--accent-soft); overflow: hidden; margin-top: 8px; }
+  .daybar div { height: 100%; background: var(--accent); transition: width .4s; }
+  #dayMsg { text-align: center; font-weight: 700; margin-top: 8px; min-height: 1.4em; }
+
+  /* uppdrag */
+  .list { list-style: none; margin: 0; padding: 0; background: var(--card); border-radius: 16px; overflow: hidden; }
   .list li + li { border-top: 1px solid var(--line); }
   .item {
     display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px;
-    background: none; border: 0; color: var(--text); text-align: left;
+    background: none; border: 0; color: var(--text); text-align: left; position: relative;
   }
   .box {
-    flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line);
-    display: grid; place-items: center; font-size: 18px; color: #fff;
+    flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2px solid var(--line);
+    display: grid; place-items: center; font-size: 18px; color: var(--on-accent);
   }
   .done .box { background: var(--accent); border-color: var(--accent); }
-  @media (prefers-color-scheme: dark) { .done .box { color: #06201c; } }
   .itext { flex: 1; }
   .itext small { display: block; color: var(--muted); font-size: 13px; }
-  .done .label { color: var(--muted); }
+  .done .label { color: var(--muted); text-decoration: line-through; }
+  .pts { font-size: 13px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+  .float {
+    position: fixed; pointer-events: none; font-weight: 900; color: var(--gold);
+    font-size: 22px; animation: floatUp 1s ease-out forwards; z-index: 10;
+  }
+
+  .bonus-h { color: var(--gold); }
+  .bonus-h span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: 13px; }
+  .list.bonus { border: 2px dashed var(--gold); }
+  .list.bonus .done .box { background: var(--gold); border-color: var(--gold); }
+  /* veckan */
   .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-  .wd { background: var(--card); border-radius: 10px; padding: 8px 2px; text-align: center; font-size: 13px; }
-  .wd b { display: block; font-size: 15px; margin-top: 4px; }
+  .wd { background: var(--card); border-radius: 10px; padding: 8px 2px; text-align: center; font-size: 13px; cursor: pointer; }
+  .wd b { display: block; font-size: 17px; margin-top: 2px; }
   .wd.full { background: var(--accent-soft); }
-  .wd.today { outline: 2px solid var(--accent); }
+  .wd.sel { outline: 2px solid var(--accent); }
+
+  .confetti { position: fixed; top: -40px; font-size: 26px; pointer-events: none; z-index: 20; animation: fall linear forwards; }
+
+  @keyframes chop {
+    0%   { opacity: 1; transform: rotate(28deg); }
+    35%  { opacity: 1; transform: rotate(40deg); }
+    63%  { opacity: 1; transform: rotate(-52deg); }
+    72%  { opacity: 1; transform: rotate(-44deg); }
+    100% { opacity: 0; transform: rotate(-44deg); }
+  }
+  @keyframes bit {
+    to { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; }
+  }
+  @keyframes topple {
+    0% { transform: rotate(0) scale(1); }
+    40% { transform: rotate(-25deg) scale(1); }
+    100% { transform: rotate(-90deg) scale(0); }
+  }
+  @keyframes grow { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px) rotate(-4deg); }
+    40% { transform: translateX(9px) rotate(3deg); } 60% { transform: translateX(-6px); } 80% { transform: translateX(4px); }
+  }
+  @keyframes floatUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-60px); } }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <h1>Fotkoll</h1>
+    <h1><span>🍄</span> Fotsvampen</h1>
     <div id="who"></div>
   </header>
 
   <section id="login" class="card" hidden>
-    <p>Logga in med e-post och lösenord.</p>
+    <p>Logga in för att börja jakten.</p>
     <input id="email" type="email" autocomplete="email" placeholder="din@mejl.se">
-    <input id="password" type="password" autocomplete="current-password" placeholder="Lösenord (minst 8 tecken)">
+    <input id="password" type="password" autocomplete="current-password" placeholder="Lösenord">
     <button id="signIn" class="primary">Logga in</button>
-    <button id="signUp" class="link">Första gången? Skapa konto</button>
     <p id="loginMsg" class="msg"></p>
   </section>
 
   <section id="main" hidden>
     <div class="stats">
-      <div class="stat"><span id="streak">0</span><small>dagar i rad</small></div>
-      <div class="stat"><span id="lamisil">0/7</span><small>Lamisil-dagar</small></div>
+      <div class="stat"><span id="points">0</span><small>⭐ poäng</small></div>
+      <div class="stat"><span id="streak">0</span><small>🔥 dagar i rad</small></div>
+      <div class="stat"><span id="rank">-</span><small>rang</small></div>
     </div>
+
+    <div class="card boss">
+      <div class="boss-title" id="bossName"></div>
+      <div class="boss-sub" id="bossSub"></div>
+      <div class="boss-img-wrap" id="bossWrap">
+        <div id="bossArt" role="img" aria-label="Svampmonstret"></div>
+        <div class="stamp" id="bossStamp" hidden>BESEGRAD!</div>
+      </div>
+      <div class="hpbar"><div id="hpFill"></div></div>
+      <div class="hptext" id="hpText"></div>
+      <button class="story-btn" id="storyBtn">📜 Torrfots berättelse</button>
+    </div>
+
+    <dialog id="story">
+      <h3>📜 Sagan om Torrfot</h3>
+      <p>Hej. Jag heter Torrfot och är svampjägare. Jag behöver din hjälp.</p>
+      <p><b>Svampmonstret</b> har slagit sig ner på din fot. Det lever på fukt och värme och sprider sig mellan tårna, ut i strumporna och in i skorna. Vår strid mot det pågår i sex veckor. Varje kväll du klarar alla uppdrag får jag ett hugg på monstret.</p>
+      <p><b>🧴 Vecka 1, krämveckan.</b> Varje kväll: tvätta fötterna, torka noga mellan tårna och smörj Lamisil mellan tårna och en bit ut på huden. Krämen är vårt starkaste vapen, och sju kvällar är precis vad den behöver. Hoppa inte över någon, inte ens när det har slutat klia.</p>
+      <p><b>⚔️ Vecka 2-6, utsvältningen.</b> Nu har krämen gjort sitt jobb. Spara resten av tuben, ifall monstret skulle försöka komma tillbaka. I stället smörjer vi med vanlig fotkräm på torr hud, men aldrig mellan tårna, för där ska det vara torrt. Tvätta, torka, rena strumpor och torra skor varje kväll. Utan fukt svälter monstret bit för bit.</p>
+      <p><b>⭐ Bonus:</b> tvätta händerna efteråt, så att du inte bär sporerna vidare till resten av kroppen eller familjen.</p>
+      <p><b>🚩 Viktigt:</b> om det kliar lika mycket efter krämveckan, eller om foten blir röd, svullen, varm eller gör ont, säg till pappa direkt.</p>
+      <p>Sex veckor är vår strid. När monstret är dött fortsätter vi hålla vakt, för en torr fot är en fot som monstret aldrig vågar komma tillbaka till.</p>
+      <p><i>/ Torrfot</i></p>
+      <button class="primary" id="storyClose">Till striden!</button>
+    </dialog>
 
     <nav class="daynav">
       <button id="prev" aria-label="Dagen innan">&lsaquo;</button>
@@ -108,14 +273,32 @@
       <button id="next" aria-label="Dagen efter">&rsaquo;</button>
     </nav>
 
-    <h2>Kvällsrutin</h2>
+    <div class="card" style="margin-top:10px">
+      <div class="field" id="field"></div>
+      <div class="daybar"><div id="dayFill"></div></div>
+      <div id="dayMsg"></div>
+    </div>
+
+    <h2>⚔️ Huvuduppdrag</h2>
     <ul id="daily" class="list"></ul>
 
-    <h2>Den här veckan</h2>
-    <ul id="weekly" class="list"></ul>
+    <h2 class="bonus-h">⭐ Bonusuppdrag <span>extra poäng, krävs inte</span></h2>
+    <ul id="bonus" class="list bonus"></ul>
 
     <h2>Senaste 7 dagarna</h2>
     <div id="week" class="week"></div>
+
+    <div id="demoPanel" class="card" style="margin-top:22px" hidden>
+      <b>🧪 Testläge</b> - inget sparas på riktigt
+      <div id="demoDate" style="margin-top:6px;font-weight:600"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <button class="primary" id="demoToday">Klara hela dagen</button>
+        <button class="primary" id="demoDay">Nästa dag ⏩</button>
+        <button class="primary" id="demoWeek">Klara en vecka ⏩⏩</button>
+        <button class="primary" id="demoReset">Börja om</button>
+      </div>
+      <p class="msg" style="margin-bottom:0">Bocka i uppgifterna eller tryck "Klara hela dagen". Tryck sedan "Nästa dag" för att se morgondagen. "Klara en vecka" klarar sju dagar i rad och hoppar fram en vecka.</p>
+    </div>
 
     <p id="status" class="msg"></p>
     <button id="logout" class="link">Logga ut</button>
@@ -124,34 +307,49 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-  // Supabase: adress och publik nyckel (gjorda för att synas, låset sitter i databasen)
+  // ---------- inställningar ----------
   const SUPABASE_URL = "https://shsggpsgaaibyschmoxn.supabase.co";
   const SUPABASE_KEY = "sb_publishable_2VxzvtxjO5C00I0zwXWb8Q_Hs3006SO";
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true }
   });
 
-  // Uppgifterna. Ändra texterna här om ni vill.
+  // Dagens uppdrag. "pts" = poäng. bonus: true = krävs inte för att klara dagen.
   const DAILY = [
-    { id: "tvatt",    text: "Tvättat fötterna" },
-    { id: "torka",    text: "Torkat noga mellan tårna" },
-    { id: "nagel",    text: "Nagelmedel", note: "när läkaren sagt ok", optional: true },
-    { id: "kram",     text: "Lamisil på huden" },
-    { id: "strumpor", text: "Rena strumpor till imorgon" },
-    { id: "skor",     text: "Sprayat skorna" },
-    { id: "skotork",  text: "Skorna på skotorken" },
+    { id: "tvatt",    text: "Tvättat fötterna",           pts: 10 },
+    { id: "torka",    text: "Torkat noga mellan tårna",   pts: 10 },
+    { id: "kram",     text: "Smort fötterna",             pts: 10 },   // texten byts efter krämveckan, se kramLabel
+    { id: "strumpor", text: "Rena strumpor",              pts: 10 },
+    { id: "skor",     text: "Torra, sprayade skor",       pts: 10 },
+    { id: "hander",   text: "Tvättat händerna efteråt",   pts: 10, bonus: true },
   ];
-  const WEEKLY = [
-    { id: "vecka_tvatt", text: "Handduk och duschmatta i 60 grader" },
-  ];
-  const REQUIRED = DAILY.filter(t => !t.optional).map(t => t.id);
-  const LAMISIL_DAYS = 7;
+  const WEEKLY = [];
+  const DAY_BONUS = 50;      // extra poäng när hela dagen är klar
+  const REQUIRED = DAILY.filter(t => !t.bonus).map(t => t.id);
+  const LAMISIL_DAYS = 7;          // krämveckan
 
+  // Bossar. hp = antal klara dagar som krävs. Efter listan kommer nya i all oändlighet.
+  // Svampmonstrets faser: 6 veckor, 7 klara dagar var. Sedan är han död.
+  const PHASES = [
+    "Fas 1: Krämveckan", "Fas 2: Utsvältningen börjar", "Fas 3: Han börjar vackla",
+    "Fas 4: Armarna åker", "Fas 5: Halva hatten", "Fas 6: Slutstriden",
+  ];
+  const PHASE_DAYS = 7;
+  const TOTAL_DAYS = PHASES.length * PHASE_DAYS;
+  const RANKS = [
+    [0, "Lärling"], [150, "Jägare"], [500, "Dräpare"], [1200, "Mästare"], [2500, "Legend"], [5000, "Svampgud"],
+  ];
+
+  // ---------- tillstånd ----------
   const $ = id => document.getElementById(id);
   let myEmail = "";
   let rows = new Map();          // "2026-12-18|kram" -> rad
   let viewDay = startOfDay(new Date());
   let busy = new Set();
+  let anim = null;               // { day, task, kind: "chop" | "grow" }
+  let bossHit = false;
+  let demoOffset = 0;
+  let followToday = true;        // står vi på idag så följer vi med när det blir en ny dag            // testläge: hur många dagar vi har spolat fram
 
   // ---------- datum ----------
   function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
@@ -160,9 +358,8 @@
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
   function monday(d) { const x = startOfDay(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
-  const today = () => startOfDay(new Date());
+  const today = () => startOfDay(addDays(new Date(), demoOffset));
   const WEEKDAYS = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"];
-
   function dayText(d) {
     const diff = Math.round((today() - d) / 86400000);
     if (diff === 0) return "Idag";
@@ -170,9 +367,42 @@
     return d.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" });
   }
 
-  // ---------- hjälp ----------
+  // ---------- räkning ----------
   const key = (day, task) => day + "|" + task;
-  function has(day, task) { return rows.has(key(day, task)); }
+  const has = (day, task) => rows.has(key(day, task));
+  const dayComplete = dayStr => REQUIRED.every(t => has(dayStr, t));
+
+  function completeDays() {
+    const days = new Set();
+    for (const r of rows.values()) days.add(r.day);
+    return [...days].filter(dayComplete).length;
+  }
+  function totalPoints() {
+    const ptsOf = {};
+    for (const t of DAILY.concat(WEEKLY)) ptsOf[t.id] = t.pts;
+    let p = 0;
+    for (const r of rows.values()) p += ptsOf[r.task] || 0;
+    return p + completeDays() * DAY_BONUS;
+  }
+  function rankFor(p) {
+    let name = RANKS[0][1];
+    for (const [min, n] of RANKS) if (p >= min) name = n;
+    return name;
+  }
+  function streak() {
+    let s = 0;
+    let cur = dayComplete(ymd(today())) ? today() : addDays(today(), -1);
+    while (dayComplete(ymd(cur)) && s < 3650) { s++; cur = addDays(cur, -1); }
+    return s;
+  }
+  function currentBoss() {
+    const p = completeDays();
+    if (p >= TOTAL_DAYS) return { p, dead: true, index: PHASES.length, dmg: 0 };
+    const index = Math.floor(p / PHASE_DAYS);
+    return { p, dead: false, index, dmg: p - index * PHASE_DAYS };
+  }
+
+  // ---------- hjälp ----------
   function whoText(r) {
     if (!r || !r.done_by) return "";
     return r.done_by.toLowerCase() === myEmail ? "du" : r.done_by.split("@")[0];
@@ -184,47 +414,339 @@
     $("status").textContent = text || "";
     $("status").className = "msg" + (isErr ? " err" : "");
   }
-  function dayComplete(d) { return REQUIRED.every(t => has(ymd(d), t)); }
+  function floatText(text, x, y) {
+    const f = document.createElement("div");
+    f.className = "float";
+    f.textContent = text;
+    f.style.left = (x - 20) + "px";
+    f.style.top = (y - 20) + "px";
+    document.body.appendChild(f);
+    setTimeout(() => f.remove(), 1100);
+  }
+  function confetti() {
+    const bits = ["🍄", "💥", "⭐", "🪓", "🎉"];
+    for (let i = 0; i < 28; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.textContent = bits[i % bits.length];
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+      c.style.animationDelay = (Math.random() * 0.4) + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3600);
+    }
+  }
+  // yxan: bladet sitter till vänster, så den hugger från höger mot svampen
+  const AXE_SVG =
+    '<svg viewBox="0 0 34 46" width="34" height="46" aria-hidden="true">' +
+    '<rect x="21" y="6" width="5" height="40" rx="2" fill="#8b5a2b"/>' +
+    '<path d="M21 4 L8 1 Q0 13 8 27 L21 21 Z" fill="#cbd5dc" stroke="#55616b" stroke-width="1.5"/>' +
+    '<rect x="19" y="3" width="9" height="18" rx="2" fill="#6b7280"/>' +
+    '</svg>';
 
-  // ---------- inloggning ----------
-  function credentials() {
-    const email = $("email").value.trim().toLowerCase();
-    const password = $("password").value;
-    if (!email.includes("@")) { loginMsg("Skriv in en e-postadress.", true); return null; }
-    if (password.length < 8) { loginMsg("Lösenordet måste vara minst 8 tecken.", true); return null; }
-    return { email, password };
+  // ---------- Svampmonstret ----------
+  // En svamp som står på en fot, med småsvampar som hår.
+  // Vecka 1: en hårsvamp huggs av per klar dag. Vecka 2-6: en bit huggs ur honom per dag.
+  // Efter 6 veckor (42 klara dagar) är han död.
+  let lastArtKey = "";
+  const BLOOD = "#c8161d", BLOOD_DARK = "#8f0e12";
+  const HAIR_ANGLES = [-66, -44, -22, 0, 22, 44, 66];
+  const HAIR_ORDER = [0, 6, 1, 5, 2, 4, 3];      // ytterkanterna huggs först
+
+  // liten slumpgenerator med frö, så att blodfläckar och taggiga snitt ser likadana ut varje gång
+  function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const capPt = (a, r) => { const q = a * Math.PI / 180; return [190 + Math.sin(q) * r, 180 - Math.cos(q) * r]; };
+  function capCut(a, w, depth) { w *= 1.6; return [capPt(a - w, 112), capPt(a, 92 - depth), capPt(a + w, 112)]; }
+  function bodyCut(side, y, h, depth) {
+    const edge = side < 0 ? 142 + (296 - y) * 0.12 : 234 - (296 - y) * 0.1;
+    h *= 1.3; return [[edge + side * 22, y - h], [edge - side * depth, y], [edge + side * 22, y + h]];
+  }
+  // 35 hugg, ett per dag i vecka 2-6. Senare hugg går djupare.
+  const CUTS = [
+    capCut(-80, 9, 20), capCut(80, 9, 20), bodyCut(-1, 250, 12, 16), capCut(-35, 8, 22), capCut(35, 8, 22), bodyCut(1, 240, 12, 16), capCut(0, 8, 24),
+    capCut(-60, 10, 30), capCut(60, 10, 30), bodyCut(-1, 215, 14, 22), capCut(-15, 9, 32), bodyCut(1, 268, 14, 22), capCut(15, 9, 32), capCut(-88, 11, 34),
+    "armL", capCut(88, 11, 34), bodyCut(-1, 278, 14, 26), "armR", capCut(-45, 11, 40), bodyCut(1, 205, 14, 26), capCut(45, 11, 40),
+    capCut(-70, 14, 48), capCut(-25, 12, 50), capCut(70, 14, 48), capCut(25, 12, 50), capCut(-5, 10, 54), bodyCut(-1, 232, 16, 32), bodyCut(1, 255, 16, 32),
+    capCut(-55, 14, 62), capCut(55, 14, 62), capCut(-90, 14, 58), capCut(90, 14, 58), bodyCut(-1, 290, 16, 36), bodyCut(1, 222, 16, 36), capCut(0, 14, 66),
+  ];
+  // gör ett snitt taggigt: sicksack längs båda kanterna in till spetsen
+  function jagged(tri, seed) {
+    const r = rng(seed), pts = [];
+    const edge = (a, b, first) => {
+      const n = 5;
+      for (let i = first ? 0 : 1; i <= n; i++) {
+        const t = i / n, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+        const nx = -(b[1] - a[1]), ny = b[0] - a[0], len = Math.hypot(nx, ny) || 1;
+        const off = (i === 0 || i === n) ? 0 : (i % 2 ? 1 : -1) * (3 + r() * 4);
+        pts.push([x + nx / len * off, y + ny / len * off]);
+      }
+    };
+    edge(tri[0], tri[1], true);
+    edge(tri[1], tri[2], false);
+    return pts;
+  }
+  const ptsStr = pts => pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+
+  const AXE = '<rect x="-2.5" y="-42" width="5" height="42" rx="2" fill="#a0692f"/>' +
+    '<path d="M -2.5 -43 L -16 -46 Q -25 -33 -16 -19 L -2.5 -25 Z" fill="#dfe6ea"/>' +
+    '<rect x="-4.5" y="-45" width="9" height="19" rx="2" fill="#6b7280"/>';
+  function axeSwing(x, y) { return '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"><g class="axefade"><g class="axe5">' + AXE + '</g></g></g>'; }
+
+  function hairShape() {
+    return '<rect x="-4" y="-24" width="8" height="24" rx="3.5" fill="#fff"/>' +
+      '<path d="M -15 -20 Q -14 -38 0 -39 Q 14 -38 15 -20 Q 0 -16 -15 -20 Z" fill="#fff"/>' +
+      '<circle cx="-5" cy="-30" r="2.6" fill="none" stroke-width="2"/><circle cx="6" cy="-26" r="2" fill="none" stroke-width="2"/>';
+  }
+  // avhuggen stubbe: blodigt snitt och droppar som rinner
+  const STUMP = '<path d="M -4 0 L -4 -7 L -1 -5 L 1 -8 L 4 -6 L 4 0" fill="#fff"/>' +
+    '<path d="M -4 -7 L -1 -5 L 1 -8 L 4 -6 L 4 -4 Q 0 -2 -4 -4 Z" fill="' + BLOOD + '" stroke="none"/>' +
+    '<path class="drip" d="M 2.5 -4 Q 0.5 6 2.5 10 Q 4.5 6 2.5 -4 Z" fill="' + BLOOD + '" stroke="none"/>' +
+    '<path class="drip" style="animation-delay:-1.1s" d="M -2.5 -4 Q -4 3 -2.5 6 Q -1 3 -2.5 -4 Z" fill="' + BLOOD + '" stroke="none"/>';
+
+  // blod som sprutar när något huggs av (startar när yxan träffar)
+  function squirt(x, y, dir, n, delay) {
+    let s = "";
+    for (let i = 0; i < n; i++) {
+      const dx = (dir * (8 + Math.random() * 60)).toFixed(0), dy = (-45 + Math.random() * 95).toFixed(0);
+      s += '<circle class="drop" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (2 + Math.random() * 4.5).toFixed(1) +
+        '" fill="' + (i % 4 ? BLOOD : BLOOD_DARK) + '" stroke="none" style="--dx:' + dx + 'px;--dy:' + dy + 'px;animation-delay:' + (delay + Math.random() * 0.25).toFixed(2) + 's"/>';
+    }
+    return s;
+  }
+  // åtta yxhugg, ett blodstänk per hugg. Hela förloppet tar ungefär 10 sekunder.
+  const HIT_FIRST = 0.6, HIT_GAP = 0.8, HITS = 8;
+  const FALL_START = HIT_FIRST + (HITS - 1) * HIT_GAP + 0.1, FALL_TIME = 3, LAND = FALL_START + FALL_TIME;
+  function hitBursts(x, y, dir) {
+    let s = "";
+    for (let k = 0; k < HITS; k++) s += squirt(x, y, dir, 9 + k * 2, HIT_FIRST + k * HIT_GAP);
+    return s;
+  }
+  // biten ska landa ovanpå foten, inte i luften bredvid
+  const landX = x => Math.max(130, Math.min(300, x));
+  // stor blodsplash där biten landar
+  function splashAt(x, y) {
+    let s = '<ellipse class="poolgrow" cx="' + x.toFixed(1) + '" cy="' + (y + 2).toFixed(1) + '" rx="30" ry="7" fill="' + BLOOD + '" stroke="none" style="animation-delay:' + LAND.toFixed(2) + 's"/>';
+    for (let i = 0; i < 30; i++) {
+      const dx = (-70 + Math.random() * 140).toFixed(0), dy = (-20 - Math.random() * 70).toFixed(0);
+      s += '<circle class="drop" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (2 + Math.random() * 5).toFixed(1) + '" fill="' + (i % 4 ? BLOOD : BLOOD_DARK) +
+        '" stroke="none" style="--dx:' + dx + 'px;--dy:' + dy + 'px;animation-delay:' + (LAND + Math.random() * 0.1).toFixed(2) + 's"/>';
+    }
+    return s;
+  }
+  // en blodfläck: en klick med småstänk runt
+  function splat(x, y, size, seed) {
+    const r = rng(seed);
+    let s = '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(1) + '"/>';
+    for (let i = 0; i < 5; i++) {
+      const a = r() * 6.28, d = size + 2 + r() * size * 1.4;
+      s += '<circle cx="' + (x + Math.cos(a) * d).toFixed(1) + '" cy="' + (y + Math.sin(a) * d).toFixed(1) + '" r="' + (0.8 + r() * size * 0.35).toFixed(1) + '"/>';
+    }
+    return s;
   }
 
+  const CAP_PATH = "M 100 180 A 90 92 0 0 1 280 180 Q 190 196 100 180 Z";
+  const BODY_PATH = "M 142 296 C 136 254, 144 212, 156 182 L 224 182 C 236 212, 242 254, 234 296 Z";
+
+  // p = antal klara dagar totalt. hit = "hair" eller "cut" om något precis ska huggas av.
+  function monsterSVG(p, hit) {
+    const dead = p >= TOTAL_DAYS;
+    const hairGone = Math.min(7, p);
+    const cutsDone = Math.max(0, Math.min(CUTS.length, p - 7));
+    const armLGone = CUTS.slice(0, cutsDone).includes("armL");
+    const armRGone = CUTS.slice(0, cutsDone).includes("armR");
+
+    // hår och stubbar
+    let hairs = "", stumps = "", falling = "", hitFx = "";
+    HAIR_ANGLES.forEach((a, i) => {
+      const [x, y] = capPt(a, 83);
+      const place = 'transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a + ')"';
+      const order = HAIR_ORDER.indexOf(i);
+      if (order >= hairGone) {
+        hairs += '<g ' + place + '><g class="hair" style="animation-delay:-' + (i * 0.27).toFixed(2) + 's">' + hairShape() + '</g></g>';
+      } else {
+        stumps += '<g ' + place + '>' + STUMP + '</g>';
+        if (hit === "hair" && order === hairGone - 1) {
+          const dir = a < 0 ? -1 : 1;
+          const lx = landX(x + dir * 30) - x, ly = 290 - y;
+          falling = '<g class="fallAbs" style="--fx:' + lx.toFixed(0) + 'px;--fy:' + ly.toFixed(0) + 'px"><g ' + place + '>' +
+              '<g class="spinDown" style="--fr:' + (dir * 110) + 'deg">' + hairShape() + '</g></g></g>';
+          hitFx = '<g ' + place + '>' + hitBursts(0, -8, dir) + axeSwing(20, 2) + '</g>' + splashAt(x + lx, y + ly);
+        }
+      }
+    });
+
+    // snitten (masken tar bort bitarna, röda kanter visar såren)
+    let mask = "", edges = "", wounds = "", chunk = "";
+    for (let i = 0; i < cutsDone; i++) {
+      const c = CUTS[i];
+      if (typeof c === "string") continue;
+      const pts = jagged(c, i + 1);
+      mask += '<polygon points="' + ptsStr(pts) + '" fill="#000"/>';
+      edges += '<polyline points="' + ptsStr(pts) + '" fill="none" stroke="' + BLOOD + '" stroke-width="8"/>';
+      wounds += '<path class="drip" style="animation-delay:-' + (i * 0.37 % 2.4).toFixed(2) + 's" d="M ' + c[1][0].toFixed(1) + ' ' + c[1][1].toFixed(1) +
+        ' q -3 10 0 ' + (14 + (i % 3) * 5) + ' q 3 -6 0 -' + (14 + (i % 3) * 5) + ' Z" fill="' + BLOOD + '" stroke="none"/>';
+    }
+    if (hit === "cut" && cutsDone > 0) {
+      const c = CUTS[cutsDone - 1];
+      if (typeof c === "string") {
+        const left = c === "armL";
+        const lx = left ? -40 : 40, ly = 70;
+        chunk = '<g class="fallAbs" style="--fx:' + lx + 'px;--fy:' + ly + 'px"><g class="spinDown" style="--fr:' + (left ? -120 : 120) + 'deg">' +
+          (left ? '<path d="M 148 240 C 134 236, 122 228, 116 216" fill="none"/><circle cx="112" cy="211" r="8" fill="#fff"/>'
+                : '<path d="M 232 236 C 246 232, 258 222, 263 210" fill="none"/><circle cx="267" cy="205" r="8" fill="#fff"/>') + '</g></g>';
+        hitFx = hitBursts(left ? 146 : 234, left ? 238 : 234, left ? -1 : 1) + axeSwing(left ? 150 : 262, 214) +
+          splashAt((left ? 128 : 250) + lx, 222 + ly);
+      } else {
+        const pts = jagged(c, cutsDone);
+        const dir = c[1][0] < 190 ? -1 : 1;
+        const lx = landX(c[1][0] + dir * 30) - c[1][0], ly = 290 - c[1][1];
+        chunk = '<g class="fallAbs" style="--fx:' + lx + 'px;--fy:' + ly.toFixed(0) + 'px"><g class="spinDown" style="--fr:' + (dir * 160) + 'deg"><polygon points="' + ptsStr(pts) + '" fill="#fff"/>' +
+          '<polyline points="' + ptsStr(pts) + '" fill="none" stroke="' + BLOOD + '" stroke-width="4"/></g></g>';
+        hitFx = hitBursts(c[1][0], c[1][1], dir) + axeSwing(c[1][0] + 26, c[1][1] + 20) + splashAt(c[1][0] + lx, c[1][1] + ly);
+      }
+    }
+
+    // blodfläckar som blir fler för varje klar dag
+    let splats = "";
+    const sr = rng(7);
+    for (let i = 0; i < Math.min(p, 40); i++) {
+      const onCap = i % 3 !== 2;
+      const x = onCap ? 112 + sr() * 156 : 150 + sr() * 76;
+      const y = onCap ? 100 + sr() * 82 : 196 + sr() * 92;
+      splats += splat(x, y, 2.5 + sr() * 4, i + 11);
+    }
+    // pöl på marken och blod på foten
+    const pool = p > 0 ? '<ellipse cx="214" cy="367" rx="' + Math.min(175, 18 + p * 4).toFixed(0) + '" ry="' + Math.min(16, 4 + p * 0.3).toFixed(1) + '" fill="' + BLOOD + '" stroke="none" opacity=".85"/>' : "";
+    let footBlood = "";
+    const fr = rng(99);
+    for (let i = 0; i < Math.min(Math.floor(p / 2), 18); i++) footBlood += splat(140 + fr() * 120, 296 + fr() * 50, 2 + fr() * 4, i + 200);
+
+    const eyes = dead
+      ? '<path d="M 166 206 L 182 222 M 182 206 L 166 222 M 198 206 L 214 222 M 214 206 L 198 222" fill="none" stroke-width="4"/>'
+      : '<g class="mon-eyes"><ellipse cx="174" cy="214" rx="10" ry="11" fill="#fff" stroke-width="3"/><ellipse cx="206" cy="214" rx="10" ry="11" fill="#fff" stroke-width="3"/>' +
+        '<circle cx="176" cy="217" r="5" fill="#1f2d2a" stroke="none"/><circle cx="204" cy="217" r="5" fill="#1f2d2a" stroke="none"/></g>' +
+        '<path d="M 160 196 L 183 206 M 220 196 L 197 206" fill="none" stroke-width="5"/>';
+    const mouth = dead
+      ? '<path d="M 174 246 Q 190 238 206 246" fill="none"/><path d="M 186 245 Q 186 262 194 262 Q 200 260 198 244" fill="' + BLOOD + '" stroke-width="3"/>'
+      : '<path d="M 172 240 Q 190 232 208 240 Q 204 262 190 262 Q 176 262 172 240 Z" fill="#1f2d2a"/>' +
+        '<path d="M 175 240 L 179 248 L 184 237 L 190 247 L 196 236 L 201 247 L 205 239 Z" fill="#fff" stroke-width="2"/>';
+    const sweat = !dead && p >= 4 ? '<path d="M 230 196 Q 223 208 230 212 Q 237 208 230 196 Z" fill="#fff" stroke-width="2.5"/>' : "";
+
+    const armL = armLGone ? '<circle cx="148" cy="240" r="6" fill="' + BLOOD + '" stroke-width="3"/><path class="drip" d="M 147 244 q -3 10 0 16 q 3 -6 0 -16 Z" fill="' + BLOOD + '" stroke="none"/>'
+      : '<g class="arm-l"><path d="M 148 240 C 134 236, 122 228, 116 216" fill="none"/><circle cx="112" cy="211" r="8" fill="#fff"/></g>';
+    const armR = armRGone ? '<circle cx="232" cy="236" r="6" fill="' + BLOOD + '" stroke-width="3"/><path class="drip" d="M 233 240 q -3 10 0 16 q 3 -6 0 -16 Z" fill="' + BLOOD + '" stroke="none"/>'
+      : '<g class="arm-r"><path d="M 232 236 C 246 232, 258 222, 263 210" fill="none"/><circle cx="267" cy="205" r="8" fill="#fff"/></g>';
+
+    return '<svg viewBox="44 26 352 352" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+        '<mask id="cuts" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect width="400" height="400" fill="#fff"/>' + mask + '</mask>' +
+        '<clipPath id="sil"><path d="' + CAP_PATH + '"/><path d="' + BODY_PATH + '"/><ellipse cx="190" cy="182" rx="86" ry="13"/></clipPath>' +
+        '<clipPath id="footClip"><path d="M 128 278 C 112 296, 78 300, 70 326 C 62 352, 84 364, 122 364 L 320 364 C 358 364, 378 354, 376 334 C 374 314, 348 306, 316 302 C 282 298, 262 292, 246 280 C 226 292, 148 292, 128 278 Z"/></clipPath>' +
+      '</defs>' +
+      '<g stroke="#1f2d2a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" transform="translate(-4 -6)">' +
+        (dead ? '' : '<g fill="none" stroke-width="2.5">' +
+          '<circle class="spore" cx="70" cy="150" r="4" style="animation-delay:0s"/><circle class="spore" cx="320" cy="130" r="5" style="animation-delay:1.4s"/>' +
+          '<circle class="spore" cx="96" cy="90" r="3" style="animation-delay:2.6s"/><circle class="spore" cx="300" cy="210" r="3.5" style="animation-delay:3.3s"/>' +
+          '<circle class="spore" cx="250" cy="60" r="3" style="animation-delay:.8s"/></g>') +
+        pool +
+        '<g class="' + (dead ? 'mon-dead' : 'mon-sway') + '">' +
+          '<g mask="url(#cuts)">' +
+            hairs + armL + armR +
+            '<path d="' + BODY_PATH + '" fill="#fff"/>' +
+            eyes + mouth + sweat +
+            '<ellipse cx="190" cy="182" rx="86" ry="13" fill="#fff"/>' +
+            '<path d="M 130 184 L 124 179 M 150 189 L 146 182 M 170 192 L 168 184 M 210 192 L 212 184 M 230 189 L 234 182 M 250 184 L 256 179" fill="none" stroke-width="2"/>' +
+            '<path d="' + CAP_PATH + '" fill="#fff"/>' +
+            '<g fill="none" stroke-width="3"><circle cx="146" cy="140" r="10"/><circle cx="200" cy="116" r="12"/><circle cx="246" cy="142" r="9"/>' +
+            '<circle cx="192" cy="160" r="7"/><circle cx="232" cy="104" r="6"/><circle cx="158" cy="106" r="7"/></g>' +
+            '<g clip-path="url(#sil)" fill="' + BLOOD + '" stroke="none" opacity=".9">' + splats + '</g>' +
+            stumps +
+            '<g clip-path="url(#sil)" stroke-linejoin="miter">' + edges + '</g>' +
+          '</g>' +
+          wounds +
+        '</g>' +
+        '<path d="M 128 278 C 112 296, 78 300, 70 326 C 62 352, 84 364, 122 364 L 320 364 C 358 364, 378 354, 376 334 C 374 314, 348 306, 316 302 C 282 298, 262 292, 246 280 C 226 292, 148 292, 128 278 Z" fill="#fff"/>' +
+        '<g clip-path="url(#footClip)" fill="' + BLOOD + '" stroke="none" opacity=".85">' + footBlood + '</g>' +
+        falling + chunk + hitFx +
+        '<path d="M 326 304 C 320 322, 320 346, 326 364 M 300 300 C 294 322, 296 346, 302 364" fill="none" stroke-width="3.5"/>' +
+        '<path d="M 340 308 C 356 308, 368 316, 370 328 C 358 330, 346 326, 338 320 Z" fill="#fff" stroke-width="3"/>' +
+        '<g fill="#1f2d2a" stroke="none"><circle cx="350" cy="316" r="1.8"/><circle cx="358" cy="321" r="1.5"/><circle cx="346" cy="321" r="1.3"/></g>' +
+        '<path d="M 92 334 C 104 350, 124 354, 148 352" fill="none" stroke-width="3" opacity=".5"/>' +
+      '</g></svg>';
+  }
+
+  // svamprester som flyger när yxan träffar
+  function debris(target) {
+    const r = target.getBoundingClientRect();
+    const cx = r.left + r.width * 0.55, cy = r.top + r.height * 0.35;
+    const colors = ["#e23b2e", "#e23b2e", "#e23b2e", "#ffffff", "#f1dcb5", "#f1dcb5"];
+    for (let i = 0; i < 16; i++) {
+      const b = document.createElement("div");
+      b.className = "bit";
+      const size = 4 + Math.random() * 7;
+      b.style.width = size + "px";
+      b.style.height = (Math.random() < 0.3 ? size * 1.8 : size) + "px";
+      b.style.background = colors[i % colors.length];
+      b.style.borderRadius = Math.random() < 0.6 ? "50%" : "2px";
+      b.style.left = cx + "px";
+      b.style.top = cy + "px";
+      b.style.setProperty("--dx", (-90 + Math.random() * 110) + "px");
+      b.style.setProperty("--dy", (-70 + Math.random() * 110) + "px");
+      b.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 800);
+    }
+    buzz();
+  }
+
+  function buzz() { if (navigator.vibrate) navigator.vibrate(30); }
+
+  // ---------- inloggning ----------
   $("signIn").onclick = async () => {
-    const c = credentials(); if (!c) return;
+    const email = $("email").value.trim().toLowerCase();
+    const password = $("password").value;
+    if (!email.includes("@") || !password) { loginMsg("Fyll i e-post och lösenord.", true); return; }
     $("signIn").disabled = true;
     loginMsg("Loggar in...");
-    const { error } = await sb.auth.signInWithPassword(c);
+    const { error } = await sb.auth.signInWithPassword({ email, password });
     $("signIn").disabled = false;
-    if (!error) { loginMsg(""); return; }
-    if (/not confirmed/i.test(error.message)) loginMsg("Du behöver först trycka på länken i mejlet från Supabase.", true);
-    else loginMsg("Fel e-post eller lösenord.", true);
+    if (error) loginMsg("Fel e-post eller lösenord.", true);
+    else loginMsg("");
   };
-
-  $("signUp").onclick = async () => {
-    const c = credentials(); if (!c) return;
-    $("signUp").disabled = true;
-    loginMsg("Skapar konto...");
-    const { error } = await sb.auth.signUp(c);
-    $("signUp").disabled = false;
-    if (error) { loginMsg("Gick inte: " + error.message, true); return; }
-    loginMsg("Kolla mejlen (och skräpposten) och tryck på länken. Kom sedan tillbaka hit och tryck Logga in.");
-  };
-
   function loginMsg(text, isErr) {
     $("loginMsg").textContent = text;
     $("loginMsg").className = "msg" + (isErr ? " err" : "");
   }
+  $("logout").onclick = async () => {
+    if (DEMO) { location.href = location.pathname; return; }
+    await sb.auth.signOut();
+  };
 
-  $("logout").onclick = async () => { await sb.auth.signOut(); };
-
-  sb.auth.onAuthStateChange((_event, session) => showFor(session));
-  sb.auth.getSession().then(({ data }) => showFor(data.session));
+  // ---------- testläge: lägg ?demo efter adressen ----------
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  function demoFill(dayDate) {
+    const ds = ymd(dayDate);
+    for (const t of REQUIRED) rows.set(key(ds, t), { day: ds, task: t, done_by: "demo@test", done_at: new Date().toISOString() });
+  }
+  if (DEMO) {
+    $("demoPanel").hidden = false;
+    $("demoToday").onclick = () => {
+      const was = dayComplete(ymd(today()));
+      demoFill(today());
+      if (!was) bossHit = true;
+      viewDay = today(); render();
+    };
+    $("demoDay").onclick = () => { demoOffset++; viewDay = today(); render(); scrollTo({ top: 0, behavior: "smooth" }); };
+    $("demoWeek").onclick = () => {
+      for (let i = 0; i < 7; i++) { demoFill(today()); demoOffset++; }
+      bossHit = true; viewDay = today(); render(); scrollTo({ top: 0, behavior: "smooth" });
+    };
+    $("demoReset").onclick = () => { rows = new Map(); demoOffset = 0; viewDay = today(); render(); };
+    showFor({ user: { email: "demo@test" } });
+  } else {
+    sb.auth.onAuthStateChange((_event, session) => showFor(session));
+    sb.auth.getSession().then(({ data }) => showFor(data.session));
+  }
 
   function showFor(session) {
     if (session && session.user) {
@@ -233,6 +755,7 @@
       $("login").hidden = true;
       $("main").hidden = false;
       load();
+      setTimeout(maybeShowStory, 400);
     } else {
       myEmail = "";
       $("who").textContent = "";
@@ -244,44 +767,72 @@
   // ---------- data ----------
   async function load() {
     if (!myEmail) return;
-    const from = ymd(addDays(today(), -90));
-    const { data, error } = await sb.from("checks").select("*").gte("day", from);
+    if (DEMO) { render(); return; }
+    const from = ymd(addDays(today(), -730));
+    const { data, error } = await sb.from("checks").select("*").gte("day", from).limit(10000);
     if (error) { setStatus("Kunde inte hämta: " + error.message, true); return; }
     rows = new Map(data.map(r => [key(r.day, r.task), r]));
     setStatus("");
     render();
   }
 
-  async function toggle(day, task) {
+  async function toggle(day, task, ev) {
     const k = key(day, task);
     if (busy.has(k)) return;
+    if (DEMO) {
+      const wasComplete = dayComplete(day);
+      if (rows.has(k)) { rows.delete(k); anim = { day, task, kind: "grow" }; }
+      else {
+        rows.set(k, { day, task, done_by: myEmail, done_at: new Date().toISOString() });
+        const t = DAILY.concat(WEEKLY).find(x => x.id === task);
+        if (ev) floatText("+" + (t ? t.pts : 0), ev.clientX, ev.clientY);
+        anim = { day, task, kind: "chop" };
+        if (!wasComplete && dayComplete(day)) bossHit = true;
+      }
+      render();
+      return;
+    }
     busy.add(k);
+    const wasComplete = dayComplete(day);
     const old = rows.get(k);
     if (old) {
       rows.delete(k);
+      anim = { day, task, kind: "grow" };
       render();
       const { error } = await sb.from("checks").delete().eq("day", day).eq("task", task);
       if (error) { rows.set(k, old); failed(error); }
     } else {
-      const temp = { day, task, done_by: myEmail, done_at: new Date().toISOString() };
-      rows.set(k, temp);
+      rows.set(k, { day, task, done_by: myEmail, done_at: new Date().toISOString() });
+      const t = DAILY.concat(WEEKLY).find(x => x.id === task);
+      if (ev) floatText("+" + (t ? t.pts : 0), ev.clientX, ev.clientY);
+      buzz();
+      anim = { day, task, kind: "chop" };
+      if (!wasComplete && dayComplete(day)) bossHit = true;
       render();
       const { data, error } = await sb.from("checks").insert({ day, task }).select().single();
-      if (error) { rows.delete(k); failed(error); }
+      if (error) { rows.delete(k); bossHit = false; failed(error); }
       else rows.set(k, data);
     }
     busy.delete(k);
-    render();
+    // rita bara om vid fel, så att yx-animationen får spela klart
   }
 
   function failed(error) {
     const msg = /row-level security/i.test(error.message)
-      ? "Den här e-postadressen har inte behörighet. Hör med Jonatan."
+      ? "Den här e-postadressen har inte behörighet."
       : "Det gick inte att spara: " + error.message;
     setStatus(msg, true);
+    render();
   }
 
   // ---------- visning ----------
+  // Krämveckan: de första 7 dagarna med smörjning är Lamisil. Sedan vanlig fotkräm.
+  function kramLabel(day) {
+    let before = 0;
+    for (const r of rows.values()) if (r.task === "kram" && r.day < day) before++;
+    if (before < LAMISIL_DAYS) return "Lamisil mellan tårna (dag " + (before + 1) + " av " + LAMISIL_DAYS + ")";
+    return "Fotkräm på torr hud, inte mellan tårna";
+  }
   function itemEl(day, t) {
     const r = rows.get(key(day, t.id));
     const li = document.createElement("li");
@@ -294,16 +845,102 @@
     txt.className = "itext";
     const label = document.createElement("span");
     label.className = "label";
-    label.textContent = t.text;
+    label.textContent = t.id === "kram" ? kramLabel(day) : t.text;
     txt.appendChild(label);
-    const small = document.createElement("small");
-    if (r) small.textContent = "Klart " + timeText(r) + ", " + whoText(r);
-    else if (t.note) small.textContent = t.note;
-    if (small.textContent) txt.appendChild(small);
-    btn.append(box, txt);
-    btn.onclick = () => toggle(day, t.id);
+    if (r) {
+      const small = document.createElement("small");
+      small.textContent = "Fälld " + timeText(r) + " av " + whoText(r);
+      txt.appendChild(small);
+    }
+    const pts = document.createElement("span");
+    pts.className = "pts";
+    pts.textContent = "+" + t.pts;
+    btn.append(box, txt, pts);
+    btn.onclick = ev => toggle(day, t.id, ev);
     li.appendChild(btn);
     return li;
+  }
+
+  function renderBoss() {
+    const { p, dead, index, dmg } = currentBoss();
+    $("bossName").textContent = dead ? "💀 Svampmonstret är dött" : "👹 Svampmonstret";
+    if (dead) {
+      $("bossSub").textContent = "Vakttjänst: håll fötterna rena, så kommer han aldrig tillbaka";
+      $("hpFill").style.width = "0%";
+      const w = p - TOTAL_DAYS;
+      $("hpText").textContent = w + (w === 1 ? " klar dag" : " klara dagar") + " som väktare sedan segern.";
+    } else {
+      const left = PHASE_DAYS - dmg;
+      $("bossSub").textContent = PHASES[index];
+      $("hpFill").style.width = ((TOTAL_DAYS - p) / TOTAL_DAYS * 100) + "%";
+      $("hpText").textContent = "Liv kvar: " + (TOTAL_DAYS - p) + " av " + TOTAL_DAYS + ". " + left + " hugg kvar i den här fasen.";
+    }
+    let hit = null;
+    if (bossHit && p > 0 && p <= TOTAL_DAYS) hit = p <= 7 ? "hair" : "cut";
+    const artKey = Math.min(p, TOTAL_DAYS + 1) + "|" + (hit || "");
+    if (artKey !== lastArtKey || hit) {
+      $("bossArt").innerHTML = monsterSVG(p, hit);
+      lastArtKey = artKey;
+    }
+    $("bossStamp").hidden = true;
+
+    if (bossHit) {
+      bossHit = false;
+      const wrap = $("bossWrap");
+      setTimeout(() => {
+        wrap.classList.remove("hit");
+        void wrap.offsetWidth;
+        wrap.classList.add("hit");
+        const r = wrap.getBoundingClientRect();
+        floatText("-1 liv!", r.left + r.width / 2, r.top + 30);
+      }, hit ? LAND * 1000 : 0);
+      if (hit) {
+        for (let k = 0; k < HITS; k++) setTimeout(() => {
+          wrap.classList.remove("jolt"); void wrap.offsetWidth; wrap.classList.add("jolt");
+        }, (HIT_FIRST + k * HIT_GAP) * 1000);
+      }
+      if (p > 0 && p % PHASE_DAYS === 0 && p <= TOTAL_DAYS) {
+        setTimeout(() => {
+          $("bossStamp").hidden = false;
+          $("bossStamp").textContent = p === TOTAL_DAYS ? "SVAMPMONSTRET ÄR DÖTT!" : "FASEN KLAR!";
+          setTimeout(() => { $("bossStamp").hidden = true; }, 2600);
+        }, hit ? LAND * 1000 + 900 : 300);
+      }
+      setTimeout(confetti, hit ? LAND * 1000 : 0);
+    }
+  }
+
+  function renderField(d) {
+    const field = $("field");
+    field.replaceChildren();
+    for (const t of DAILY.filter(x => !x.bonus)) {
+      const s = document.createElement("div");
+      const dead = has(d, t.id);
+      s.className = "shroom" + (dead ? " dead" : "");
+      const m = document.createElement("span");
+      m.className = "m";
+      m.textContent = "🍄";
+      const axe = document.createElement("span");
+      axe.className = "axe";
+      axe.innerHTML = AXE_SVG;
+      s.append(m, axe);
+      if (anim && anim.day === d && anim.task === t.id) {
+        if (anim.kind === "chop") {
+          s.classList.remove("dead"); s.classList.add("chop");
+          setTimeout(() => debris(m), 380);
+          setTimeout(() => { s.classList.remove("chop"); s.classList.add("dead"); }, 950);
+        }
+        if (anim.kind === "grow") s.classList.add("grow");
+      }
+      field.appendChild(s);
+    }
+    const n = REQUIRED.filter(t => has(d, t)).length;
+    $("dayFill").style.width = (n / REQUIRED.length * 100) + "%";
+    const left = REQUIRED.length - n;
+    $("dayMsg").textContent =
+      left === 0 ? "Alla svampar fällda! +" + DAY_BONUS + " i bonus 🎉" :
+      n === 0 ? "Svamparna växer. Dags att hugga!" :
+      left === 1 ? "En svamp kvar!" : left + " svampar kvar";
   }
 
   function render() {
@@ -311,48 +948,57 @@
     $("dayLabel").textContent = dayText(viewDay);
     $("next").disabled = viewDay >= today();
 
-    const daily = $("daily");
-    daily.replaceChildren(...DAILY.map(t => itemEl(d, t)));
+    const p = totalPoints();
+    $("points").textContent = p;
+    $("streak").textContent = streak();
+    $("rank").textContent = rankFor(p);
 
-    const w = ymd(monday(viewDay));
-    $("weekly").replaceChildren(...WEEKLY.map(t => itemEl(w, t)));
+    renderBoss();
+    renderField(d);
+    anim = null;
 
-    // dagar i rad: räknas från idag om idag är klar, annars från igår
-    let streak = 0;
-    let cur = dayComplete(today()) ? today() : addDays(today(), -1);
-    while (dayComplete(cur) && streak < 365) { streak++; cur = addDays(cur, -1); }
-    $("streak").textContent = streak;
+    $("daily").replaceChildren(...DAILY.filter(t => !t.bonus).map(t => itemEl(d, t)));
+    $("bonus").replaceChildren(...DAILY.filter(t => t.bonus).map(t => itemEl(d, t)));
+    if (DEMO) $("demoDate").textContent = "Låtsasdatum: " + today().toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" });
 
-    // Lamisil: antal dagar med kräm
-    let lam = 0;
-    for (const r of rows.values()) if (r.task === "kram") lam++;
-    $("lamisil").textContent = lam >= LAMISIL_DAYS ? "Klar!" : lam + "/" + LAMISIL_DAYS;
-
-    // senaste 7 dagarna
     const week = $("week");
     week.replaceChildren();
     for (let i = 6; i >= 0; i--) {
       const day = addDays(today(), -i);
-      const n = REQUIRED.filter(t => has(ymd(day), t)).length;
+      const ds = ymd(day);
+      const n = REQUIRED.filter(t => has(ds, t)).length;
+      const full = n === REQUIRED.length;
       const cell = document.createElement("div");
-      cell.className = "wd" + (n === REQUIRED.length ? " full" : "") + (i === 0 ? " today" : "");
+      cell.className = "wd" + (full ? " full" : "") + (ds === d ? " sel" : "");
       cell.textContent = WEEKDAYS[day.getDay()];
       const b = document.createElement("b");
-      b.textContent = n === REQUIRED.length ? "✓" : n + "/" + REQUIRED.length;
+      b.textContent = full ? "🏆" : n + "/" + REQUIRED.length;
       cell.appendChild(b);
-      cell.onclick = () => { viewDay = day; render(); };
+      cell.onclick = () => { viewDay = day; followToday = ymd(day) === ymd(today()); render(); };
       week.appendChild(cell);
     }
   }
 
-  $("prev").onclick = () => { viewDay = addDays(viewDay, -1); render(); };
-  $("next").onclick = () => { if (viewDay < today()) { viewDay = addDays(viewDay, 1); render(); } };
+  // berättelsen: visas automatiskt första gången, sedan via knappen
+  $("storyBtn").onclick = () => $("story").showModal();
+  $("storyClose").onclick = () => $("story").close();
+  function maybeShowStory() {
+    let seen = false;
+    try { seen = localStorage.getItem("storySeen") === "1"; localStorage.setItem("storySeen", "1"); } catch (e) {}
+    if (!seen) $("story").showModal();
+  }
+
+  $("prev").onclick = () => { viewDay = addDays(viewDay, -1); followToday = false; render(); };
+  $("next").onclick = () => { if (viewDay < today()) { viewDay = addDays(viewDay, 1); followToday = ymd(viewDay) === ymd(today()); render(); } };
 
   // hämta nytt när appen öppnas igen, och var 30:e sekund
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") { viewDay = viewDay > today() ? today() : viewDay; load(); }
-  });
-  setInterval(() => { if (document.visibilityState === "visible") load(); }, 30000);
+  // ny dag? hoppa dit om man stod på idag. Hämta nytt när appen öppnas och var 30:e sekund.
+  function refresh() {
+    if (followToday || viewDay > today()) viewDay = today();
+    load();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+  setInterval(() => { if (document.visibilityState === "visible" && !busy.size) refresh(); }, 30000);
 </script>
 </body>
 </html>
